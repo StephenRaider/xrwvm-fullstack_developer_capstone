@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    run: dealership
+  name: dealership
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      run: dealership
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        run: dealership
+    spec:
+      containers:
+      # In the SN Labs environment replace this with
+      # us.icr.io/<your sn-labs namespace>/dealership:latest
+      # and use imagePullPolicy: Always. Locally the image is built into
+      # Docker Desktop, so it is never pulled.
+      - image: dealership:latest
+        imagePullPolicy: IfNotPresent
+        name: dealership
+        env:
+        # Reach the Mongo API and sentiment service running on the host
+        - name: backend_url
+          value: "http://host.docker.internal:3030"
+        - name: sentiment_analyzer_url
+          value: "http://host.docker.internal:5050/"
+        ports:
+        - containerPort: 8000
+          protocol: TCP
+      restartPolicy: Always
